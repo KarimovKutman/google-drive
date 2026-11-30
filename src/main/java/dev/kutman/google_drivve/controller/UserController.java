@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.security.Principal;
+
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
@@ -18,8 +20,9 @@ public class UserController {
         this.userService = userService;
     }
 
+    // аннотация @AuthenticationPrincipal смотрит на наличие нулл в объекте ну я удалил так как я сам проверяю принципал этот. по этому он тут не нужен
     @GetMapping("/me")
-    public UserResponse getCurrentUser(@AuthenticationPrincipal UserDetails principal) {
-        return userService.getProfileByEmail(principal.getUsername());
+    public UserResponse getCurrentUser(Principal principal) {
+        return userService.getProfileByEmail(principal.getName());
     }
 }

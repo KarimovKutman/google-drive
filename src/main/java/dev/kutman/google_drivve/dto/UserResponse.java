@@ -5,6 +5,7 @@ import dev.kutman.google_drivve.entity.enums.Role;
 
 import java.time.Instant;
 
+// тут тоже самое что и в ApiError но тут есть статический метод. from кароче он нужен что бы переобразовать из User ну типа там же из юзер из бд берется и нужно переобразовать в userResponse что бы такая хуйня типа в контроллер передалась
 public record UserResponse(
         Long id,
         String name,
