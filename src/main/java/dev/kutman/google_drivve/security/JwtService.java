@@ -1,12 +1,11 @@
 package dev.kutman.google_drivve.security;
 
-import dev.kutman.google_drivve.entity.User;
+import dev.kutman.google_drivve.entity.account.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -119,13 +118,9 @@ public class JwtService {
     //
     //.compact();
     //Финализирует всю сборку. Переводит заголовок, данные и подпись в компактный формат строки (разделяя их точками), и возвращает готовый String, который улетает клиенту.
-
-    /**
-     * Главная мысль метода: Генерация криптографически подписанного JWT (JSON Web Token).
-     * Что делает: Формирует токен, записывая в subject имя пользователя, проставляя время
-     * создания (issuedAt) и время истечения (expiration), а затем подписывая ключом (signingKey).
-     * Зачем нужно: Выдается клиенту после успешной аутентификации для дальнейших бесстейтовых запросов.
-     */
+    //
+    //.claim();
+    // клейм это дополнительное хранилище инфы о пользователе (типа тут можно роль поместить и не только. пороль в жвт если хочешь кароче это кастомная инфа о пользователе) ну типа клейм это буквально пейлоад в жвт. все поля в пейлоаде а клеймы. можно вытащить всё а можно вытащить только одно
     public String generateAccessToken(User user) {
         Instant now = Instant.now();
 
@@ -148,17 +143,7 @@ public class JwtService {
         return extractAllClaims(token).getSubject();
     }
 
-    /**
-     * Главная мысль метода: Валидация подлинности и актуальности токена.
-     * Что делает: Проверяет совпадение имени пользователя и убеждается,
-     * что дата истечения (expiration) еще не наступила относительно текущего времени.
-     * Зачем нужно: Защита эндпоинтов от просроченных или поддельных токенов.
-     * <p>
-     * Claims — это полезная нагрузка (payload) JWT в виде набора пар ключ-значение,
-     * содержащая данные о токене (subject, expiration и т.д.).
-     * Date — объект java.util.Date, представляющий точный момент времени,
-     * используемый здесь для сравнения с системным временем (`new Date()`).
-     */
+    // здесь нам понадобится user и token для того что бы извлечь все поля с пейлоада (строки в пейлоаде это клеймы) потом мы берем claim.getSubject() (это имейл) и дату срока потом проверяем subject != null и subject проверяем с именем из бд и срок != null и expiration.after(new Date()); это строка проверяет не истек ли срок. кароче, там срок установлен на определенную дату. если эта определенная дата after новой даты, тогда всё норм. а если оно меньше этой новой даты то срок истек. вот я попробую на примере с человеком который стоит в дали и я сзади него иду. потом я его обошел теперь его срок истек. это как сроки на упаковках.
     public boolean isTokenValid(String token, User user) {
         Claims claims = extractAllClaims(token);
         String subject = claims.getSubject();
@@ -190,6 +175,8 @@ public class JwtService {
      * Claims — это и есть извлекаемые данные токена. Мы их экстрактируем, чтобы получить
      * доступ к полям вроде subject и expiration после успешной проверки подписи.
      */
+
+    // парсер это разборщик. его задача разобрать жвт в определенном формате. ну типа есть определеннй формат жвт и его задаача это разобрать с этим ключом
     private Claims extractAllClaims(String token) {
         return Jwts.parser()
                 .verifyWith(signingKey)

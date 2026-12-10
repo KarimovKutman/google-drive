@@ -1,9 +1,9 @@
 package dev.kutman.google_drivve.security;
 
-import dev.kutman.google_drivve.entity.RefreshToken;
-import dev.kutman.google_drivve.entity.User;
+import dev.kutman.google_drivve.entity.account.RefreshToken;
+import dev.kutman.google_drivve.entity.account.User;
 import dev.kutman.google_drivve.exception.InvalidRefreshTokenException;
-import dev.kutman.google_drivve.repository.RefreshTokenRepository;
+import dev.kutman.google_drivve.repository.account.RefreshTokenRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -63,11 +63,14 @@ public class RefreshTokenService {
     @Transactional
     public String createRefreshToken(User user) {
         byte[] randomBytes = new byte[64];
-        secureRandom.nextBytes(randomBytes);
+        secureRandom.nextBytes(randomBytes); // байт может хранить от -128 до 127 чисел. вот по этому он не генерирует какие то огромные числа
         // кароче это просто переводчик Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes); там кароче [45, 127, 8, 203, ...] этот секюрити рандом мне загрузил а этот Base64 — это просто переводчик. он переводит байты в символы
         //Было: [45, 127, 8, 203] (каша, нельзя отправить)
         //Стало: "LS2H" (нормальная строка, можно кидать куда угодно)
 
+        // берем нужный энкодер getUrlEncoder закодировать без == в конце например если длина массива не делится без остатка типа там не 64 а 61 то он дополнит в конце === а тут мы возвращаем саму строку encodeToString(randomBytes); рандомные байты в символы encodeToString(randomBytes);
+        // кароче мы небезопасную хуйню превращаем в безопасную там может сгенерироватся / который воспринимается как разделитель папок + как пробел = может восприниматся как разделитель. а мы превращаем ее в безопасную строку возьмём строку "Hi". В ASCII это два байта: 72 (01001000 в двоичном виде) и 105 (01101001). склеиваем 16 бит 01001000 01101001 и режем на группы по 6 бит: 010010 (18 → 'S'), 000110 (6 → 'G'), и остаток 1001 дополняем нулями до 6 бит → 100100 (36 → 'k').так как исходных байтов было 2 (не кратно 3), стандартный Base64 добавляет в конец '=' и выдаёт "SGk=", а withoutPadding() оставляет "SGk".
+        //Base64.getUrlEncoder().withoutPadding() сразу даёт строку из безопасных символов (A-Z, a-z, 0-9, -, _).
         String rawToken = Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
 
         RefreshToken refreshToken = new RefreshToken(
@@ -118,10 +121,17 @@ public class RefreshTokenService {
         });
     }
 
-    // тут мы хешируем токен. ну тоесть сырой токен которые мы получили из createRefreshToken мы тут именно захешировали вы параметре конструктора рефрештокена и мы обратились сююда за  хешем.
+    // тут мы хешируем токен. ну тоесть сырой токен которые мы получили из createRefreshToken мы тут именно захешировали вы параметре конструктора рефрештокена и мы обратились сююда за хешем.
     private String hashToken(String rawToken) {
         try {
+
+
+            // мы настраиваем MessageDigest как мы будем хешировать
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
+
+
+            // HexFormat.of это метод конвертер из жава превращает всё в маленькие буквы например вот байты [10, 255] - "0a"и "ff" получается такая строка "0aff", кароче там формат одинаковый, всегда должно возвращать маленькие символы a-f 0-9 кароче это называется шестнадцатеричные символы. это в программировании понадобилось когда вместо 11111111 можно было вставить ff или 255, вот по этому там ставят of, так как of это одинаковый объект и не надо каждый раз новый пустой создавать и настраивать и тратить ресурсы я это пишу потому что formatHex так и возвращает. такие маленькие символы
+            // и так это сам алгоритм который превращает фиксированый байт-строк в ша 256 это всгеда 32 байта digest возвращает не строку а массив числа от -128 до 127 тоесть formatHex превращает эти 32 байта в символы маленькие и получается вот такой хеш "a0ffh0c3ds....."
             return HexFormat.of().formatHex(digest.digest(rawToken.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException("SHA-256 is not available", exception);

@@ -1,4 +1,4 @@
-package dev.kutman.google_drivve.entity;
+package dev.kutman.google_drivve.entity.account;
 
 import dev.kutman.google_drivve.entity.enums.Role;
 import jakarta.persistence.*;
@@ -48,6 +48,7 @@ public class User {
         this.role = Role.USER;
     }
 
+    // жава понимает что это поле принадлежит этому классу. если нету другого email в параметрах метода. тогда можно обойтись и без this вот как раз в set есть this
     public Long getId() { return id; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }

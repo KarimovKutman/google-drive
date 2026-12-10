@@ -1,7 +1,6 @@
 package dev.kutman.google_drivve.security;
 
-import dev.kutman.google_drivve.entity.User;
-import dev.kutman.google_drivve.entity.enums.Role;
+import dev.kutman.google_drivve.entity.account.User;
 import dev.kutman.google_drivve.service.UserService;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;

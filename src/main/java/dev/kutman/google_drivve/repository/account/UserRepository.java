@@ -1,6 +1,6 @@
-package dev.kutman.google_drivve.repository;
+package dev.kutman.google_drivve.repository.account;
 
-import dev.kutman.google_drivve.entity.User;
+import dev.kutman.google_drivve.entity.account.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

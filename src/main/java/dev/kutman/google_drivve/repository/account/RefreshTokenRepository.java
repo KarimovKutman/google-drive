@@ -1,6 +1,6 @@
-package dev.kutman.google_drivve.repository;
+package dev.kutman.google_drivve.repository.account;
 
-import dev.kutman.google_drivve.entity.RefreshToken;
+import dev.kutman.google_drivve.entity.account.RefreshToken;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;

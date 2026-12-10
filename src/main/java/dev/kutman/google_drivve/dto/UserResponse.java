@@ -1,6 +1,6 @@
 package dev.kutman.google_drivve.dto;
 
-import dev.kutman.google_drivve.entity.User;
+import dev.kutman.google_drivve.entity.account.User;
 import dev.kutman.google_drivve.entity.enums.Role;
 
 import java.time.Instant;

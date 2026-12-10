@@ -1,9 +1,9 @@
 package dev.kutman.google_drivve.service;
 
 import dev.kutman.google_drivve.dto.UserResponse;
-import dev.kutman.google_drivve.entity.User;
+import dev.kutman.google_drivve.entity.account.User;
 import dev.kutman.google_drivve.exception.UserNotFoundException;
-import dev.kutman.google_drivve.repository.UserRepository;
+import dev.kutman.google_drivve.repository.account.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
